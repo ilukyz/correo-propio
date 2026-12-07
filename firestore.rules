@@ -3,12 +3,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // Solo tu cuenta (identificada por su UID) puede leer, marcar como leído
-    // y borrar correos. Reemplazá PEGAR_TU_UID por el código que te muestra el panel.
+    // y borrar correos. Reemplazá n3HoIWzlk1b5CbbiC1lwFx7ZmLf2 por el código que te muestra el panel.
     // Nadie puede crear correos desde el navegador: los crea el Worker
     // con la cuenta de servicio (que no pasa por estas reglas).
     match /correos/{id} {
       allow read, update, delete: if request.auth != null
-                                  && request.auth.uid == "PEGAR_TU_UID";
+                                  && request.auth.uid == "n3HoIWzlk1b5CbbiC1lwFx7ZmLf2";
       allow create: if false;
     }
 
