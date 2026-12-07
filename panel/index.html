@@ -51,7 +51,22 @@
   .logo { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--grad); font-size: 16px; }
   .badge { background: var(--acento-claro); color: var(--acento-texto); border: 1px solid rgba(125, 211, 252, .3);
     border-radius: 99px; font-size: 12px; font-weight: 700; padding: 2px 9px; }
-  #usuario { color: var(--apagado); font-size: 13px; }
+  .cuenta { position: relative; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center;
+    color: var(--acento-texto); background: var(--acento-claro); border: 1px solid rgba(125, 211, 252, .3); transition: border-color .15s, box-shadow .15s; }
+  .avatar:hover, .avatar[aria-expanded="true"] { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-claro); }
+  .avatar svg { width: 22px; height: 22px; }
+  .avatar.grande { width: 42px; height: 42px; flex: none; }
+  .menuCuenta { position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; width: 270px; padding: 8px;
+    background: var(--panel); border: 1px solid var(--borde-fuerte); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
+  .menuCab { display: flex; align-items: center; gap: 12px; padding: 10px 10px 14px; border-bottom: 1px solid var(--borde); margin-bottom: 6px; }
+  .menuDatos { display: grid; gap: 2px; min-width: 0; }
+  .menuTitulo { font-size: 12px; color: var(--apagado); }
+  #usuario { color: var(--texto); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menuItem { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; border: 0; border-radius: 10px;
+    background: none; color: var(--texto); font-size: 14px; text-align: left; }
+  .menuItem:hover { background: rgba(248, 113, 113, .12); color: var(--rojo); }
+  .menuItem svg { width: 18px; height: 18px; }
 
   main { display: grid; grid-template-columns: 380px 1fr; min-height: 0; }
   #columnaLista { border-right: 1px solid var(--borde); display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
@@ -102,7 +117,6 @@
     main.verDetalle #columnaLista { display: none; }
     main.verDetalle #detalle { display: flex; }
     #volver { display: inline-block; }
-    #usuario { display: none; }
   }
 </style>
 </head>
@@ -137,8 +151,21 @@
 <section id="app" class="oculto">
   <header>
     <h1><span class="logo">📬</span> <span id="tituloApp">Mi Correo</span> <span class="badge oculto" id="contador">0</span></h1>
-    <span id="usuario"></span>
-    <button class="btn gris chico" id="btnSalir">Salir</button>
+    <div class="cuenta">
+      <button class="avatar" id="btnAvatar" aria-label="Mi cuenta" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.4 8.2-6.4s7.3 2.4 8.2 6.4c.1.5-.3.8-.8.8H4.6c-.5 0-.9-.3-.8-.8z"/></svg>
+      </button>
+      <div class="menuCuenta oculto" id="menuCuenta" role="menu">
+        <div class="menuCab">
+          <div class="avatar grande"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.4 8.2-6.4s7.3 2.4 8.2 6.4c.1.5-.3.8-.8.8H4.6c-.5 0-.9-.3-.8-.8z"/></svg></div>
+          <div class="menuDatos"><span class="menuTitulo">Sesión iniciada</span><span id="usuario"></span></div>
+        </div>
+        <button class="menuItem" id="btnSalir" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
   </header>
   <main id="principal">
     <div id="columnaLista">
@@ -184,7 +211,19 @@ $("btnEntrar").onclick = async () => {
     $("errorLogin").textContent = "No se pudo entrar: " + (e.code || e.message);
   }
 };
-$("btnSalir").onclick = () => signOut(auth);
+$("btnSalir").onclick = () => { cerrarMenu(); signOut(auth); };
+
+/* ---------- Menú de la cuenta ---------- */
+function cerrarMenu() { $("menuCuenta").classList.add("oculto"); $("btnAvatar").setAttribute("aria-expanded", "false"); }
+$("btnAvatar").onclick = (e) => {
+  e.stopPropagation();
+  const abrir = $("menuCuenta").classList.contains("oculto");
+  $("menuCuenta").classList.toggle("oculto", !abrir);
+  $("btnAvatar").setAttribute("aria-expanded", String(abrir));
+};
+$("menuCuenta").onclick = (e) => e.stopPropagation();
+document.addEventListener("click", cerrarMenu);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarMenu(); });
 
 onAuthStateChanged(auth, async (user) => {
   if (desuscribir) { desuscribir(); desuscribir = null; }
