@@ -56,6 +56,9 @@
     color: var(--acento-texto); background: var(--acento-claro); border: 1px solid rgba(125, 211, 252, .3); transition: border-color .15s, box-shadow .15s; }
   .avatar:hover, .avatar[aria-expanded="true"] { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-claro); }
   .avatar svg { width: 22px; height: 22px; }
+  .avatar { overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar.conFoto { border-color: var(--borde-fuerte); }
   .avatar.grande { width: 42px; height: 42px; flex: none; }
   .menuCuenta { position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; width: 270px; padding: 8px;
     background: var(--panel); border: 1px solid var(--borde-fuerte); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
@@ -207,9 +210,18 @@
       </button>
       <div class="menuCuenta oculto" id="menuCuenta" role="menu">
         <div class="menuCab">
-          <div class="avatar grande"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.4 8.2-6.4s7.3 2.4 8.2 6.4c.1.5-.3.8-.8.8H4.6c-.5 0-.9-.3-.8-.8z"/></svg></div>
+          <div class="avatar grande" id="avatarMenu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.4 8.2-6.4s7.3 2.4 8.2 6.4c.1.5-.3.8-.8.8H4.6c-.5 0-.9-.3-.8-.8z"/></svg></div>
           <div class="menuDatos"><span class="menuTitulo" id="menuRol">Sesión iniciada</span><span id="usuario"></span></div>
         </div>
+        <button class="menuItem neutro" id="btnFoto" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>
+          Cambiar foto de perfil
+        </button>
+        <button class="menuItem neutro oculto" id="btnQuitarFoto" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/></svg>
+          Quitar foto
+        </button>
+        <input type="file" id="archivoFoto" accept="image/*" hidden>
         <button class="menuItem neutro oculto" id="btnUsuarios" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg>
           Administrar usuarios
@@ -259,7 +271,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, updateDoc,
+import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, setDoc, updateDoc,
          deleteDoc, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, NOMBRE_PANEL, ADMIN_UID, DOMINIO } from "./config.js";
@@ -341,6 +353,7 @@ onAuthStateChanged(auth, async (user) => {
   $("menuRol").textContent = esAdmin ? "Administrador" : "Usuario: " + perfil.usuario;
   $("btnUsuarios").classList.toggle("oculto", !esAdmin);
   mostrarMisDirecciones();
+  cargarFoto(user);
   cerrarDetalle();
   escuchar(email);
 });
@@ -617,6 +630,83 @@ async function accionUsuario(accion, id) {
   } catch (err) {
     $("errorUsuarios").textContent = "No se pudo: " + (err.code || err.message);
   }
+}
+
+/* ---------- Foto de perfil ---------- */
+// Se guarda achicada (128×128) en Firestore: perfiles/{gmail} → { foto }
+const SVG_PERSONA = $("btnAvatar").innerHTML;
+let fotoSubida = "";
+
+async function cargarFoto(user) {
+  fotoSubida = "";
+  try {
+    const d = await getDoc(doc(db, "perfiles", (user.email || "").toLowerCase()));
+    if (d.exists()) fotoSubida = d.data().foto || "";
+  } catch {}
+  pintarAvatar(fotoSubida || user.photoURL || "");
+}
+
+function pintarAvatar(url) {
+  for (const id of ["btnAvatar", "avatarMenu"]) {
+    const el = $(id);
+    el.classList.toggle("conFoto", !!url);
+    el.innerHTML = SVG_PERSONA;
+    if (url) {
+      const img = document.createElement("img");
+      img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = url;
+      img.onerror = () => { el.innerHTML = SVG_PERSONA; el.classList.remove("conFoto"); };
+      el.innerHTML = ""; el.appendChild(img);
+    }
+  }
+  $("btnQuitarFoto").classList.toggle("oculto", !fotoSubida);
+}
+
+$("btnFoto").onclick = () => { cerrarMenu(); $("archivoFoto").click(); };
+$("archivoFoto").onchange = async (e) => {
+  const archivo = e.target.files[0];
+  e.target.value = "";
+  if (!archivo) return;
+  if (!archivo.type.startsWith("image/")) return alerta("Elegí un archivo de imagen.");
+  try {
+    const foto = await achicarImagen(archivo, 128);
+    await setDoc(doc(db, "perfiles", auth.currentUser.email.toLowerCase()), { foto });
+    fotoSubida = foto;
+    pintarAvatar(foto);
+    alerta("✅ Foto actualizada");
+  } catch (err) {
+    alerta("No se pudo subir la foto: " + (err.code || err.message));
+  }
+};
+$("btnQuitarFoto").onclick = async () => {
+  cerrarMenu();
+  try {
+    await deleteDoc(doc(db, "perfiles", auth.currentUser.email.toLowerCase()));
+    fotoSubida = "";
+    pintarAvatar(auth.currentUser.photoURL || "");
+    alerta("Foto quitada");
+  } catch (err) {
+    alerta("No se pudo quitar la foto: " + (err.code || err.message));
+  }
+};
+
+// Recorta al centro en cuadrado y la achica (queda en unos pocos KB)
+function achicarImagen(archivo, lado) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => {
+      const m = Math.min(img.naturalWidth, img.naturalHeight);
+      const c = document.createElement("canvas");
+      c.width = c.height = lado;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, lado, lado);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("no se pudo leer la imagen")); };
+    img.src = url;
+  });
 }
 
 /* ---------- Aviso flotante ---------- */

@@ -41,6 +41,18 @@ service cloud.firestore {
       allow read, write: if esAdmin();
     }
 
+    // PERFILES: foto de perfil de cada uno (achicada, unos pocos KB).
+    // Cada uno maneja la suya; vos podés ver todas.
+    match /perfiles/{email} {
+      allow read: if esAdmin() || (request.auth != null && miEmail() == email);
+      allow delete: if request.auth != null && miEmail() == email && (esAdmin() || amigoActivo());
+      allow create, update: if request.auth != null && miEmail() == email && (esAdmin() || amigoActivo())
+        && request.resource.data.keys().hasOnly(['foto'])
+        && request.resource.data.foto is string
+        && request.resource.data.foto.size() < 200000
+        && request.resource.data.foto.matches('^data:image/jpeg;base64,.*');
+    }
+
     // Todo lo demás, cerrado.
     match /{document=**} {
       allow read, write: if false;
