@@ -19,8 +19,8 @@
  *                                         (con &para=juan.algo@tudominio.com.ar simula
  *                                         un correo para un amigo)
  *
- * Usuarios amigos: si la dirección es "juan@..." o "juan.loquesea@..." y existe
- * el usuario "juan" (colección "nombres"), el correo queda guardado como suyo.
+ * Usuarios amigos: si la dirección empieza con el nombre de un usuario (ej. "juan"
+ * → juan@, juan123@, juan.algo@), el correo queda guardado como suyo.
  * Cualquier otra dirección es del administrador.
  */
 
@@ -182,23 +182,40 @@ async function guardarEnFirestore(env, doc) {
   if (!res.ok) throw new Error("Firestore respondió " + res.status + ": " + (await res.text()));
 }
 
-// Devuelve { uid: gmail del amigo, usuario } si la dirección es de un amigo, o null si es del admin
-async function buscarDueno(env, para) {
-  const local = (para.split("@")[0] || "").toLowerCase().split("+")[0];
-  const nombre = local.split(".")[0];
-  if (!/^[a-z0-9_-]{3,20}$/.test(nombre)) return null;
-  try {
-    const { token, proyecto } = await obtenerToken(env);
-    const res = await fetch(
-      `https://firestore.googleapis.com/v1/projects/${proyecto}/databases/(default)/documents/nombres/${nombre}`,
-      { headers: { authorization: "Bearer " + token } }
-    );
-    if (res.status === 404) return null;
+// Devuelve { uid: gmail del amigo, usuario } si la dirección es de un amigo, o null si es del admin.
+// Le pertenece al amigo cuyo nombre sea el comienzo de la dirección (si hay varios, el más largo):
+// con el usuario "navo", navo@, navo123@, navopenecorto@ y navo.discord@ son todas suyas.
+let nombresCache = null;
+
+async function listarNombres(env) {
+  if (nombresCache && nombresCache.vence > Date.now()) return nombresCache.lista;
+  const { token, proyecto } = await obtenerToken(env);
+  const lista = [];
+  let pagina = "";
+  do {
+    const url = `https://firestore.googleapis.com/v1/projects/${proyecto}/databases/(default)/documents/nombres?pageSize=300` +
+      (pagina ? "&pageToken=" + encodeURIComponent(pagina) : "");
+    const res = await fetch(url, { headers: { authorization: "Bearer " + token } });
     if (!res.ok) throw new Error("Firestore respondió " + res.status);
     const json = await res.json();
-    const f = json.fields || {};
-    const email = (f.email && f.email.stringValue) || "";
-    return email ? { uid: email.toLowerCase(), usuario: nombre } : null;
+    for (const d of json.documents || []) {
+      const nombre = d.name.split("/").pop();
+      const email = d.fields && d.fields.email && d.fields.email.stringValue;
+      if (nombre && email) lista.push({ nombre: nombre.toLowerCase(), email: email.toLowerCase() });
+    }
+    pagina = json.nextPageToken || "";
+  } while (pagina);
+  nombresCache = { lista, vence: Date.now() + 60000 }; // se refresca cada 1 minuto
+  return lista;
+}
+
+async function buscarDueno(env, para) {
+  const local = (para.split("@")[0] || "").toLowerCase();
+  try {
+    const candidatos = (await listarNombres(env)).filter((n) => local.startsWith(n.nombre));
+    if (!candidatos.length) return null;
+    candidatos.sort((a, b) => b.nombre.length - a.nombre.length);
+    return { uid: candidatos[0].email, usuario: candidatos[0].nombre };
   } catch (err) {
     console.log("No se pudo buscar el dueño de " + para + ":", err);
     return null;

@@ -83,8 +83,8 @@ Si dice **✅ Correo de prueba guardado**, abrí el panel y tiene que aparecer.
 ## Usuarios para amigos
 
 Desde el panel (personita → **Administrar usuarios**) agregás a un amigo con un **nombre de usuario** y **su Gmail**.
-Entra al panel con **Entrar con Google** usando ese Gmail. Recibe los correos que empiezan con su nombre:
-`juan@tudominio.com.ar` o `juan.loquequiera@tudominio.com.ar`, y ve solo los suyos.
+Entra al panel con **Entrar con Google** usando ese Gmail. Recibe todas las direcciones que **empiezan con su nombre**
+(`juan@`, `juan123@`, `juan.discord@`…) y ve solo los suyos. Si un correo te llegó a vos por error, abrilo y usá **↪ Pasar a…**.
 
 Para probar sin dominio: `https://TU-WORKER.workers.dev/test?clave=TU_CLAVE&para=juan.prueba@tudominio.com.ar`
 

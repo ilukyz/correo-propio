@@ -149,6 +149,9 @@
   .datosUsuario { flex: 1; display: grid; gap: 2px; min-width: 0; font-size: 13px; color: var(--apagado); }
   .datosUsuario b { font-size: 15px; color: var(--texto); }
   .datosUsuario .estado { color: var(--suave); }
+  .selectChico { height: 32px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: var(--texto);
+    background: var(--panel2); border: 1px solid var(--borde-fuerte); border-radius: 10px; cursor: pointer; }
+  .selectChico:hover { border-color: var(--acento); }
   .btn.peligro:hover { border-color: var(--rojo); color: var(--rojo); }
   .menuItem.neutro:hover { background: var(--acento-claro); color: var(--acento-texto); }
   .pista { font-size: 12px; color: var(--apagado); line-height: 1.5; }
@@ -255,7 +258,7 @@
       <h2 id="tituloUsuarios">Usuarios</h2>
       <button class="cerrarModal" data-cerrar="modalUsuarios" aria-label="Cerrar">×</button>
     </div>
-    <p class="ayuda">Cada usuario recibe los correos que empiezan con su nombre: <b>juan@</b> o <b>juan.loquequiera@</b> tu dominio. Entra al panel con <b>su Gmail</b> y ve solo los suyos.</p>
+    <p class="ayuda">Cada usuario recibe todas las direcciones que <b>empiezan con su nombre</b>: <b>juan@</b>, <b>juan123@</b>, <b>juan.discord@</b>… Entra al panel con <b>su Gmail</b> y ve solo los suyos.</p>
     <form id="formNuevo" class="formulario fila">
       <label>Usuario<input id="nuevoUsuario" placeholder="juan" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
       <label>Gmail de tu amigo<input id="nuevoEmail" type="email" placeholder="juan@gmail.com" autocapitalize="none" spellcheck="false" required></label>
@@ -271,7 +274,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, setDoc, updateDoc,
+import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, getDocs, setDoc, updateDoc,
          deleteDoc, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, NOMBRE_PANEL, ADMIN_UID, DOMINIO } from "./config.js";
@@ -386,7 +389,7 @@ function escuchar(email) {
 function mostrarMisDirecciones() {
   const caja = $("misDirecciones");
   if (esAdmin || !perfil) { caja.classList.add("oculto"); return; }
-  caja.innerHTML = `Tus direcciones: <b>${esc(perfil.usuario)}@${esc(DOMINIO)}</b> o <b>${esc(perfil.usuario)}.lo-que-quieras@${esc(DOMINIO)}</b>`;
+  caja.innerHTML = `Tus direcciones: cualquiera que empiece con <b>${esc(perfil.usuario)}</b>, por ejemplo <b>${esc(perfil.usuario)}@${esc(DOMINIO)}</b> o <b>${esc(perfil.usuario)}discord@${esc(DOMINIO)}</b>`;
   caja.classList.remove("oculto");
 }
 
@@ -487,6 +490,10 @@ function abrir(id) {
         ${tieneHtml ? `<button class="btn gris chico" id="btnVista">Ver texto plano</button>` : ""}
         <button class="btn gris chico" id="btnNoLeido">Marcar no leído</button>
         <button class="btn gris chico" id="btnBorrar">🗑 Eliminar</button>
+        ${esAdmin ? `<select class="selectChico" id="pasarA" title="Pasarle este correo a un amigo">
+          <option value="">↪ Pasar a…</option>
+          ${c.dueno ? `<option value="__yo">Volver a mis correos</option>` : ""}
+        </select>` : ""}
       </div>
       <h2>${esc(c.asunto)}</h2>
       <div class="meta">
@@ -504,6 +511,7 @@ function abrir(id) {
   if (tieneHtml) $("cuerpoMarco").srcdoc = '<base target="_blank"><meta charset="utf-8">' + c.html + ESTILO_OSCURO;
 
   $("volver").onclick = cerrarDetalle;
+  if ($("pasarA")) prepararPasarA(c);
   $("btnNoLeido").onclick = () => { updateDoc(doc(db, "correos", id), { leido: false }); cerrarDetalle(); };
   $("btnBorrar").onclick = async () => {
     if (confirm("¿Eliminar este correo? No se puede deshacer.")) {
@@ -528,6 +536,38 @@ function cerrarDetalle() {
   $("principal").classList.remove("verDetalle");
   $("detalle").innerHTML = `<div id="detalleVacio">Elegí un correo para leerlo</div>`;
   pintarLista();
+}
+
+/* ---------- Pasar un correo a un amigo (solo admin) ---------- */
+async function prepararPasarA(c) {
+  const sel = $("pasarA");
+  try {
+    if (!usuarios.length) {
+      const snap = await getDocs(collection(db, "usuarios"));
+      usuarios = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.usuario.localeCompare(b.usuario));
+    }
+  } catch {}
+  for (const u of usuarios) {
+    if (u.id === c.dueno) continue;
+    const o = document.createElement("option");
+    o.value = u.id; o.textContent = "👤 " + u.usuario;
+    sel.appendChild(o);
+  }
+  sel.onchange = async () => {
+    const destino = sel.value;
+    if (!destino) return;
+    const u = usuarios.find((x) => x.id === destino);
+    try {
+      await updateDoc(doc(db, "correos", c.id), destino === "__yo"
+        ? { dueno: "", usuario: "" }
+        : { dueno: u.id, usuario: u.usuario, leido: false });
+      alerta(destino === "__yo" ? "Volvió a tus correos" : "✅ Correo pasado a " + u.usuario);
+      cerrarDetalle();
+    } catch (err) {
+      alerta("No se pudo: " + (err.code || err.message));
+      sel.value = "";
+    }
+  };
 }
 
 /* ---------- Modales ---------- */
@@ -577,7 +617,7 @@ $("formNuevo").onsubmit = async (e) => {
     const texto = `Ya tenés tu correo:
 Panel: ${link}
 Entrá con "Entrar con Google" usando ${email}
-Tus direcciones: ${usuario}@${DOMINIO} o ${usuario}.lo-que-quieras@${DOMINIO}`;
+Tus direcciones: cualquiera que empiece con "${usuario}", por ejemplo ${usuario}@${DOMINIO} o ${usuario}discord@${DOMINIO}`;
     $("datosNuevo").innerHTML = `<b>✅ "${esc(usuario)}" agregado.</b> Pasale estos datos:<pre>${esc(texto)}</pre><button class="btn chico" id="btnCopiarDatos">Copiar datos</button>`;
     $("datosNuevo").classList.remove("oculto");
     $("btnCopiarDatos").onclick = async () => {
@@ -605,7 +645,7 @@ function pintarUsuarios() {
       <div class="datosUsuario">
         <b>${esc(u.usuario)}</b>
         <span>${esc(u.email)}</span>
-        <span class="estado">${u.activo ? "Activo" : "Desactivado"} · ${esc(u.usuario)}@… y ${esc(u.usuario)}.*@…</span>
+        <span class="estado">${u.activo ? "Activo" : "Desactivado"} · todo lo que empiece con ${esc(u.usuario)}…</span>
       </div>
       <button class="btn gris chico" data-accion="activar" data-id="${u.id}">${u.activo ? "Desactivar" : "Activar"}</button>
       <button class="btn gris chico peligro" data-accion="borrar" data-id="${u.id}">Eliminar</button>
