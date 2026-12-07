@@ -91,7 +91,7 @@
   .codigo strong { font-size: 22px; letter-spacing: 4px; font-family: ui-monospace, Consolas, monospace; color: var(--ambar); }
   .adjuntos { display: flex; gap: 6px; flex-wrap: wrap; }
   .adjunto { background: var(--panel2); border: 1px solid var(--borde); border-radius: 8px; padding: 4px 9px; font-size: 12px; color: var(--suave); }
-  #cuerpoMarco { flex: 1; border: 0; width: 100%; background: #fff; min-height: 0; }
+  #cuerpoMarco { flex: 1; border: 0; width: 100%; background: var(--panel); min-height: 0; color-scheme: dark; }
   #cuerpoTexto { flex: 1; margin: 0; padding: 22px; overflow: auto; white-space: pre-wrap; word-break: break-word;
     font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--suave); }
   #volver { display: none; }
@@ -303,7 +303,7 @@ function abrir(id) {
     <pre id="cuerpoTexto" class="${tieneHtml ? "oculto" : ""}"></pre>`;
 
   $("cuerpoTexto").textContent = c.texto || "(sin texto)";
-  if (tieneHtml) $("cuerpoMarco").srcdoc = '<base target="_blank"><meta charset="utf-8">' + c.html;
+  if (tieneHtml) $("cuerpoMarco").srcdoc = '<base target="_blank"><meta charset="utf-8">' + c.html + ESTILO_OSCURO;
 
   $("volver").onclick = cerrarDetalle;
   $("btnNoLeido").onclick = () => { updateDoc(doc(db, "correos", id), { leido: false }); cerrarDetalle(); };
@@ -331,6 +331,28 @@ function cerrarDetalle() {
   $("detalle").innerHTML = `<div id="detalleVacio">Elegí un correo para leerlo</div>`;
   pintarLista();
 }
+
+/* ---------- Cuerpo del correo en modo oscuro ---------- */
+// Se agrega al final del HTML del correo para que gane sobre sus propios estilos.
+const ESTILO_OSCURO = `<style>
+  :root { color-scheme: dark; }
+  html, body { background: #121B2E !important; margin: 0; }
+  body { padding: 20px !important; font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
+  *, *::before, *::after {
+    background-color: transparent !important; background-image: none !important;
+    color: #E6ECF5 !important; border-color: #22304A !important;
+    box-shadow: none !important; text-shadow: none !important;
+  }
+  a, a * { color: #7DD3FC !important; }
+  /* Botones de los correos (links con fondo) */
+  a[style*="background"], a[class*="button" i], a[class*="btn" i], td[bgcolor] > a {
+    display: inline-block; padding: 10px 18px !important; border: 1px solid #38BDF8 !important;
+    border-radius: 10px !important; background-color: rgba(56,189,248,.14) !important; text-decoration: none !important;
+  }
+  hr { border-top: 1px solid #22304A !important; }
+  img { opacity: .92; }
+  ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: #34476A; border-radius: 99px; }
+</style>`;
 
 /* ---------- Utilidades ---------- */
 // Busca un código de verificación (4 a 8 dígitos) cerca de palabras como "código" o "code"
