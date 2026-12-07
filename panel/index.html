@@ -95,6 +95,20 @@
   </div>
 </section>
 
+<!-- SIN ACCESO -->
+<section id="sinAcceso" class="oculto" style="height:100%;display:grid;place-items:center;padding:20px">
+  <div class="tarjeta" style="max-width:440px">
+    <h1>🔒 Sin acceso</h1>
+    <p>La cuenta <b id="uidCuenta"></b> todavía no tiene permiso.<br>
+       Si es tu cuenta, copiá este UID y pegalo en las reglas de Firestore, en lugar de <code>PEGAR_TU_UID</code>.</p>
+    <div class="codigo" style="margin:0 auto 18px;max-width:100%">
+      <strong id="uidValor" style="font-size:14px;letter-spacing:0;word-break:break-all"></strong>
+    </div>
+    <button class="btn" id="btnCopiarUid">Copiar UID</button>
+    <button class="btn gris" id="btnSalirSinAcceso">Salir</button>
+  </div>
+</section>
+
 <!-- APP -->
 <section id="app" class="oculto">
   <header>
@@ -122,7 +136,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, CORREO_ADMIN, NOMBRE_PANEL } from "./config.js";
+import { firebaseConfig, NOMBRE_PANEL } from "./config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -155,11 +169,7 @@ onAuthStateChanged(auth, async (user) => {
     $("login").classList.remove("oculto");
     return;
   }
-  if ((user.email || "").toLowerCase() !== CORREO_ADMIN.toLowerCase()) {
-    await signOut(auth);
-    $("errorLogin").textContent = "La cuenta " + user.email + " no tiene acceso.";
-    return;
-  }
+  $("sinAcceso").classList.add("oculto");
   $("login").classList.add("oculto");
   $("app").classList.remove("oculto");
   $("usuario").textContent = user.email;
@@ -175,9 +185,24 @@ function escuchar() {
     pintarLista();
     if (seleccionado && !correos.find((c) => c.id === seleccionado)) cerrarDetalle();
   }, (err) => {
-    $("lista").innerHTML = `<div class="vacio">Error leyendo correos:<br>${esc(err.message)}<br><br>Revisá las reglas de Firestore.</div>`;
+    if (err.code === "permission-denied") return mostrarSinAcceso();
+    $("lista").innerHTML = `<div class="vacio">Error leyendo correos:<br>${esc(err.message)}</div>`;
   });
 }
+
+/* ---------- Cuenta sin acceso: muestra el UID para pegarlo en las reglas ---------- */
+function mostrarSinAcceso() {
+  const user = auth.currentUser;
+  if (!user) return;
+  $("app").classList.add("oculto");
+  $("sinAcceso").classList.remove("oculto");
+  $("uidCuenta").textContent = user.email || "";
+  $("uidValor").textContent = user.uid;
+}
+$("btnCopiarUid").onclick = async () => {
+  try { await navigator.clipboard.writeText($("uidValor").textContent); $("btnCopiarUid").textContent = "¡Copiado!"; } catch {}
+};
+$("btnSalirSinAcceso").onclick = () => { $("sinAcceso").classList.add("oculto"); signOut(auth); };
 
 function actualizarFiltroPara() {
   const sel = $("filtroPara");

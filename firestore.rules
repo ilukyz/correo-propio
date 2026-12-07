@@ -2,12 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Solo vos (con tu Gmail) podés leer, marcar como leído y borrar correos.
+    // Solo tu cuenta (identificada por su UID) puede leer, marcar como leído
+    // y borrar correos. Reemplazá PEGAR_TU_UID por el código que te muestra el panel.
     // Nadie puede crear correos desde el navegador: los crea el Worker
     // con la cuenta de servicio (que no pasa por estas reglas).
     match /correos/{id} {
       allow read, update, delete: if request.auth != null
-                                  && request.auth.token.email == "tucorreo@gmail.com";
+                                  && request.auth.uid == "PEGAR_TU_UID";
       allow create: if false;
     }
 

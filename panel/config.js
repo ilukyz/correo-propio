@@ -13,9 +13,8 @@ export const firebaseConfig = {
   appId: "PEGAR_AQUI",
 };
 
-// 2) Tu Gmail: el único que va a poder entrar al panel
-//    (tiene que ser el mismo que pongas en firestore.rules)
-export const CORREO_ADMIN = "tucorreo@gmail.com";
-
-// 3) Nombre que se ve arriba del panel
+// 2) Nombre que se ve arriba del panel
 export const NOMBRE_PANEL = "Mi Correo";
+
+// Quién puede entrar NO se configura acá: lo deciden las reglas de Firestore
+// con tu UID. Si entrás y no tenés acceso, el panel te muestra tu UID para copiarlo.

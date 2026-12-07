@@ -27,10 +27,10 @@ Conviene un proyecto **nuevo**, separado de Boli Burger y Punto Distribuidora.
 
 1. Entrá a <https://console.firebase.google.com> → **Agregar proyecto** → nombre, por ejemplo `mi-correo`.
 2. Menú **Firestore Database** → **Crear base de datos** → modo producción → ubicación `southamerica-east1` (São Paulo).
-3. Pestaña **Reglas** → pegá el contenido de `firestore.rules`, **cambiá `tucorreo@gmail.com` por tu Gmail** → **Publicar**.
+3. Pestaña **Reglas** → pegá el contenido de `firestore.rules` tal cual → **Publicar**. (Por ahora nadie puede leer nada; tu UID se pone en el paso 4.)
 4. Menú **Authentication** → **Comenzar** → **Google** → habilitar → guardar.
 5. ⚙️ **Configuración del proyecto** → **Tus apps** → ícono `</>` (Web) → registrar → copiá el `firebaseConfig`.
-6. En GitHub, editá `panel/config.js`: pegá el `firebaseConfig` y poné tu Gmail en `CORREO_ADMIN`.
+6. En GitHub, editá `panel/config.js` y pegá el `firebaseConfig`.
 
 ## Paso 2 — Clave para el Worker (cuenta de servicio)
 
@@ -64,8 +64,11 @@ Si dice **✅ Correo de prueba guardado**, abrí el panel y tiene que aparecer.
 1. En el repo → **Settings** → **Pages** → Source: **Deploy from a branch** → rama `main`, carpeta `/ (root)` → **Save**.
 2. El panel queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/panel/`.
 3. En Firebase → **Authentication** → **Configuración** → **Dominios autorizados** → agregá `TU-USUARIO.github.io`.
+4. Abrí el panel y entrá con Google. Te va a aparecer **🔒 Sin acceso** con tu **UID** → **Copiar UID**.
+5. Firebase → **Firestore** → **Reglas** → reemplazá `PEGAR_TU_UID` por tu UID → **Publicar**.
+6. Recargá el panel: ya entrás. (En el repo podés dejar `firestore.rules` con `PEGAR_TU_UID`, no hace falta poner el UID ahí.)
 
-> El repo puede ser privado o público: `config.js` no tiene nada secreto (la seguridad la dan las reglas de Firestore). Lo único que nunca va al repo es el `.json` de la cuenta de servicio.
+> El repo puede ser público: no tiene nada secreto ni tu correo (la seguridad la dan las reglas de Firestore con tu UID). Lo único que nunca va al repo es el `.json` de la cuenta de servicio.
 > Ojo: GitHub Pages en repos privados requiere un plan pago de GitHub. Si el repo es privado y tu plan es gratis, alternativa: subir solo la carpeta `panel` a Firebase Hosting o a Cloudflare Pages.
 
 ## Paso 5 — El dominio (cuando lo compres)
