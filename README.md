@@ -14,7 +14,7 @@ El panel separa los correos por dirección, tiene buscador y, si el correo trae 
 | Archivo | Para qué sirve |
 |---|---|
 | `worker/worker.js` | El Worker de Cloudflare: recibe cada correo y lo guarda en Firestore. Se pega entero en Cloudflare. |
-| `worker/wrangler.toml` | Solo si conectás el repo a Cloudflare para que se publique solo (opcional). |
+| `wrangler.toml` | Configuración del Worker (Cloudflare lo usa al publicar desde GitHub). |
 | `panel/index.html` | El panel para leer los correos. |
 | `panel/config.js` | **El único archivo del panel que tenés que editar** (datos de Firebase y tu Gmail). |
 | `firestore.rules` | Reglas de seguridad: solo vos podés leer los correos. |

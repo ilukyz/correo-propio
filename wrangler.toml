@@ -1,0 +1,7 @@
+# Configuración del Worker para Cloudflare (se publica solo desde GitHub).
+name = "correo-propio"
+main = "worker/worker.js"
+compatibility_date = "2025-11-01"
+
+# Mantiene las variables que cargues a mano en el panel de Cloudflare
+keep_vars = true

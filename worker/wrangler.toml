@@ -1,5 +1,0 @@
-# Solo hace falta si conectás este repo a Cloudflare para que se publique solo.
-# Si pegás worker.js a mano en el editor de Cloudflare, este archivo no se usa.
-name = "correo-propio"
-main = "worker.js"
-compatibility_date = "2025-11-01"
