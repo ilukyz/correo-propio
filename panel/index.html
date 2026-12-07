@@ -111,6 +111,56 @@
     font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--suave); }
   #volver { display: none; }
 
+  /* Formularios y modales */
+  .formulario { display: grid; gap: 12px; text-align: left; }
+  .formulario label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--suave); }
+  .formulario input { width: 100%; height: 44px; padding: 0 12px; font: inherit; font-size: 15px; color: var(--texto);
+    background: var(--panel2); border: 1px solid var(--borde-fuerte); border-radius: 10px; outline: none; }
+  .formulario input:focus { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-claro); }
+  .formulario .btn[type="submit"] { height: 46px; margin-top: 4px; }
+  .formulario.fila { grid-template-columns: 1fr 1.3fr auto; align-items: end; }
+  .formulario.fila .btn[type="submit"] { margin-top: 0; height: 44px; }
+  .conBoton { display: flex; gap: 6px; }
+  .conBoton .btn { flex: none; height: 44px; }
+  .separador { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--apagado); font-size: 12px; }
+  .separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+  .error { color: var(--rojo); font-size: 13px; margin-top: 12px; min-height: 1em; text-align: left; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .fondoModal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px;
+    background: rgba(4, 8, 16, .7); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .modal { width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; padding: 22px 24px;
+    background: var(--panel); border: 1px solid var(--borde-fuerte); border-radius: 18px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+  .modal.ancho { max-width: 720px; }
+  .modalCab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .modalCab h2 { margin: 0; font-size: 20px; }
+  .cerrarModal { width: 34px; height: 34px; border-radius: 10px; border: 0; background: none; color: var(--suave); font-size: 24px; line-height: 1; }
+  .cerrarModal:hover { background: var(--panel2); color: var(--texto); }
+  .ayuda { margin: 0 0 16px; color: var(--suave); font-size: 14px; line-height: 1.5; }
+  .ayuda b { color: var(--acento-texto); font-weight: 600; }
+  .aviso { margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(62, 207, 142, .1); border: 1px solid rgba(62, 207, 142, .35); font-size: 14px; }
+  .aviso pre { margin: 10px 0; padding: 12px; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+    color: var(--suave); background: var(--panel2); border-radius: 10px; }
+  .listaUsuarios { margin-top: 18px; display: grid; gap: 8px; }
+  .filaUsuario { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel2); }
+  .filaUsuario.inactivo { opacity: .55; }
+  .datosUsuario { flex: 1; display: grid; gap: 2px; min-width: 0; font-size: 13px; color: var(--apagado); }
+  .datosUsuario b { font-size: 15px; color: var(--texto); }
+  .datosUsuario .estado { color: var(--suave); }
+  .btn.peligro:hover { border-color: var(--rojo); color: var(--rojo); }
+  .menuItem.neutro:hover { background: var(--acento-claro); color: var(--acento-texto); }
+  .pista { font-size: 12px; color: var(--apagado); line-height: 1.5; }
+  .pista b { color: var(--acento-texto); font-weight: 600; }
+  .etiqueta { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; font-size: 11px;
+    color: var(--ambar); background: var(--ambar-claro); border: 1px solid var(--ambar-borde); }
+  .toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; padding: 12px 18px; border-radius: 12px; font-size: 14px;
+    background: var(--panel); border: 1px solid var(--borde-fuerte); box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+    transform: translate(-50%, 140%); opacity: 0; transition: transform .35s, opacity .3s; }
+  .toast.visible { transform: translate(-50%, 0); opacity: 1; }
+  @media (max-width: 640px) {
+    .formulario.fila { grid-template-columns: 1fr; }
+    .filaUsuario { flex-wrap: wrap; }
+  }
+
   @media (max-width: 800px) {
     main { grid-template-columns: 1fr; }
     #detalle { display: none; }
@@ -127,9 +177,15 @@
   <div class="tarjeta">
     <div class="logo" style="width:56px;height:56px;border-radius:16px;font-size:28px;margin:0 auto 16px">📬</div>
     <h1 id="tituloLogin">Panel de correo</h1>
-    <p>Entrá con tu cuenta de Google</p>
-    <button class="btn" id="btnEntrar">Entrar con Google</button>
-    <div id="errorLogin"></div>
+    <p>Ingresá con tu usuario y contraseña</p>
+    <form id="formLogin" class="formulario" autocomplete="on">
+      <label>Usuario<input id="loginUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Contraseña<input id="loginClave" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="btnEntrar">Ingresar</button>
+    </form>
+    <div class="separador"><span>o</span></div>
+    <button class="btn gris" id="btnGoogle" style="width:100%">Entrar con Google</button>
+    <div id="errorLogin" class="error"></div>
   </div>
 </section>
 
@@ -137,8 +193,8 @@
 <section id="sinAcceso" class="oculto">
   <div class="tarjeta" style="max-width:440px">
     <h1>🔒 Sin acceso</h1>
-    <p>La cuenta <b id="uidCuenta"></b> todavía no tiene permiso.<br>
-       Si es tu cuenta, copiá este UID y pegalo en las reglas de Firestore, en lugar de <code>PEGAR_TU_UID</code>.</p>
+    <p>La cuenta <b id="uidCuenta"></b> no tiene permiso para entrar.<br>
+       Si sos el administrador, copiá este UID y ponelo en las reglas de Firestore y en <code>config.js</code>.</p>
     <div class="codigo" style="margin:0 auto 18px;max-width:100%">
       <strong id="uidValor" style="font-size:14px;letter-spacing:0;word-break:break-all"></strong>
     </div>
@@ -158,8 +214,16 @@
       <div class="menuCuenta oculto" id="menuCuenta" role="menu">
         <div class="menuCab">
           <div class="avatar grande"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.4 8.2-6.4s7.3 2.4 8.2 6.4c.1.5-.3.8-.8.8H4.6c-.5 0-.9-.3-.8-.8z"/></svg></div>
-          <div class="menuDatos"><span class="menuTitulo">Sesión iniciada</span><span id="usuario"></span></div>
+          <div class="menuDatos"><span class="menuTitulo" id="menuRol">Sesión iniciada</span><span id="usuario"></span></div>
         </div>
+        <button class="menuItem neutro oculto" id="btnUsuarios" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg>
+          Administrar usuarios
+        </button>
+        <button class="menuItem neutro oculto" id="btnMiClave" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          Cambiar contraseña
+        </button>
         <button class="menuItem" id="btnSalir" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
           Cerrar sesión
@@ -171,7 +235,8 @@
     <div id="columnaLista">
       <div class="filtros">
         <input id="buscar" type="search" placeholder="Buscar por asunto, remitente o texto…">
-        <select id="filtroPara"><option value="">Todas las direcciones</option></select>
+        <select id="filtroPara"></select>
+        <div id="misDirecciones" class="pista oculto"></div>
       </div>
       <div id="lista"><div class="vacio">Cargando…</div></div>
     </div>
@@ -181,13 +246,53 @@
   </main>
 </section>
 
+<!-- MODAL: ADMINISTRAR USUARIOS -->
+<div class="fondoModal oculto" id="modalUsuarios">
+  <div class="modal ancho" role="dialog" aria-labelledby="tituloUsuarios">
+    <div class="modalCab">
+      <h2 id="tituloUsuarios">Usuarios</h2>
+      <button class="cerrarModal" data-cerrar="modalUsuarios" aria-label="Cerrar">×</button>
+    </div>
+    <p class="ayuda">Cada usuario recibe los correos que empiezan con su nombre: <b>juan@</b> o <b>juan.loquequiera@</b> tu dominio. Ve solo los suyos.</p>
+    <form id="formNuevo" class="formulario fila">
+      <label>Usuario<input id="nuevoUsuario" placeholder="juan" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+      <label>Contraseña provisoria
+        <span class="conBoton"><input id="nuevaClave" minlength="6" required><button type="button" class="btn gris chico" id="btnGenerar">Generar</button></span>
+      </label>
+      <button class="btn" type="submit" id="btnCrear">Crear usuario</button>
+    </form>
+    <div id="errorUsuarios" class="error"></div>
+    <div id="datosNuevo" class="aviso oculto"></div>
+    <div id="listaUsuarios" class="listaUsuarios"></div>
+  </div>
+</div>
+
+<!-- MODAL: CAMBIAR CONTRASEÑA -->
+<div class="fondoModal oculto" id="modalClave">
+  <div class="modal" role="dialog" aria-labelledby="tituloClave">
+    <div class="modalCab">
+      <h2 id="tituloClave">Cambiar contraseña</h2>
+      <button class="cerrarModal" data-cerrar="modalClave" id="cerrarClave" aria-label="Cerrar">×</button>
+    </div>
+    <p class="ayuda" id="ayudaClave">Elegí una contraseña nueva, de al menos 6 caracteres.</p>
+    <form id="formClave" class="formulario">
+      <label>Contraseña nueva<input id="clave1" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Repetila<input id="clave2" type="password" autocomplete="new-password" minlength="6" required></label>
+      <button class="btn" type="submit" id="btnGuardarClave">Guardar contraseña</button>
+    </form>
+    <div id="errorClave" class="error"></div>
+  </div>
+</div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         updatePassword, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc }
+import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, setDoc, updateDoc,
+         deleteDoc, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, NOMBRE_PANEL } from "./config.js";
+import { firebaseConfig, NOMBRE_PANEL, ADMIN_UID, DOMINIO } from "./config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -198,18 +303,39 @@ document.title = NOMBRE_PANEL;
 $("tituloApp").textContent = NOMBRE_PANEL;
 $("tituloLogin").textContent = NOMBRE_PANEL;
 
+const NOMBRE_VALIDO = /^[a-z0-9_-]{3,20}$/;
+// Los usuarios entran con "usuario + contraseña"; por dentro Firebase usa un email interno.
+const emailInterno = (usuario) => `${usuario}@${firebaseConfig.authDomain}`;
+
 let correos = [];
 let seleccionado = null;
 let desuscribir = null;
+let desuscribirUsuarios = null;
+let esAdmin = false;
+let perfil = null; // datos del amigo (usuario, debeCambiar…)
 
 /* ---------- Login ---------- */
-$("btnEntrar").onclick = async () => {
+$("formLogin").onsubmit = async (e) => {
+  e.preventDefault();
   $("errorLogin").textContent = "";
+  const usuario = $("loginUsuario").value.trim().toLowerCase();
+  if (!NOMBRE_VALIDO.test(usuario)) { $("errorLogin").textContent = "Usuario o contraseña incorrectos."; return; }
+  $("btnEntrar").disabled = true;
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  } catch (e) {
-    $("errorLogin").textContent = "No se pudo entrar: " + (e.code || e.message);
+    await signInWithEmailAndPassword(auth, emailInterno(usuario), $("loginClave").value);
+    $("loginClave").value = "";
+  } catch (err) {
+    $("errorLogin").textContent = err.code === "auth/too-many-requests"
+      ? "Demasiados intentos. Esperá unos minutos."
+      : "Usuario o contraseña incorrectos.";
+  } finally {
+    $("btnEntrar").disabled = false;
   }
+};
+$("btnGoogle").onclick = async () => {
+  $("errorLogin").textContent = "";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { if (e.code !== "auth/popup-closed-by-user") $("errorLogin").textContent = "No se pudo entrar: " + (e.code || e.message); }
 };
 $("btnSalir").onclick = () => { cerrarMenu(); signOut(auth); };
 
@@ -223,40 +349,92 @@ $("btnAvatar").onclick = (e) => {
 };
 $("menuCuenta").onclick = (e) => e.stopPropagation();
 document.addEventListener("click", cerrarMenu);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarMenu(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  cerrarMenu();
+  if (!$("modalUsuarios").classList.contains("oculto")) cerrarModal("modalUsuarios");
+  if (!$("modalClave").classList.contains("oculto") && !(perfil && perfil.debeCambiar)) cerrarModal("modalClave");
+});
 
+/* ---------- Quién entró ---------- */
 onAuthStateChanged(auth, async (user) => {
   if (desuscribir) { desuscribir(); desuscribir = null; }
+  if (desuscribirUsuarios) { desuscribirUsuarios(); desuscribirUsuarios = null; }
+  correos = []; seleccionado = null; perfil = null; esAdmin = false;
+  cerrarModal("modalUsuarios"); cerrarModal("modalClave");
+
   if (!user) {
     $("app").classList.add("oculto");
+    $("sinAcceso").classList.add("oculto");
     $("login").classList.remove("oculto");
     return;
   }
+
+  const conClave = user.providerData.some((p) => p.providerId === "password");
+  esAdmin = user.uid === ADMIN_UID;
+
+  if (!esAdmin) {
+    let ficha = null;
+    try { ficha = await getDoc(doc(db, "usuarios", user.uid)); } catch {}
+    if (!ficha || !ficha.exists()) {
+      if (conClave) return expulsar("Tu cuenta ya no existe. Hablá con el administrador.");
+      return mostrarSinAcceso();
+    }
+    perfil = ficha.data();
+    if (perfil.activo !== true) return expulsar("Tu cuenta está desactivada. Hablá con el administrador.");
+  }
+
   $("sinAcceso").classList.add("oculto");
   $("login").classList.add("oculto");
   $("app").classList.remove("oculto");
-  $("usuario").textContent = user.email;
-  escuchar();
+  $("usuario").textContent = esAdmin ? (user.email || "Administrador") : perfil.usuario;
+  $("menuRol").textContent = esAdmin ? "Administrador" : "Sesión iniciada";
+  $("btnUsuarios").classList.toggle("oculto", !esAdmin);
+  $("btnMiClave").classList.toggle("oculto", !conClave);
+  mostrarMisDirecciones();
+  cerrarDetalle();
+  escuchar(user.uid);
+
+  if (perfil && perfil.debeCambiar) abrirCambioClave(true);
 });
 
+async function expulsar(mensaje) {
+  await signOut(auth);
+  $("errorLogin").textContent = mensaje;
+}
+
 /* ---------- Datos en tiempo real ---------- */
-function escuchar() {
-  const q = query(collection(db, "correos"), orderBy("recibido", "desc"), limit(300));
+function escuchar(uid) {
+  const q = esAdmin
+    ? query(collection(db, "correos"), orderBy("recibido", "desc"), limit(500))
+    : query(collection(db, "correos"), where("dueno", "==", uid), limit(500));
   desuscribir = onSnapshot(q, (snap) => {
-    correos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    correos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (aFecha(b.recibido) || 0) - (aFecha(a.recibido) || 0));
     actualizarFiltroPara();
     pintarLista();
     if (seleccionado && !correos.find((c) => c.id === seleccionado)) cerrarDetalle();
   }, (err) => {
-    if (err.code === "permission-denied") return mostrarSinAcceso();
+    if (err.code === "permission-denied") {
+      if (esAdmin) return mostrarSinAcceso();
+      return expulsar("Tu cuenta no tiene acceso. Hablá con el administrador.");
+    }
     $("lista").innerHTML = `<div class="vacio">Error leyendo correos:<br>${esc(err.message)}</div>`;
   });
 }
 
-/* ---------- Cuenta sin acceso: muestra el UID para pegarlo en las reglas ---------- */
+function mostrarMisDirecciones() {
+  const caja = $("misDirecciones");
+  if (esAdmin || !perfil) { caja.classList.add("oculto"); return; }
+  caja.innerHTML = `Tus direcciones: <b>${esc(perfil.usuario)}@${esc(DOMINIO)}</b> o <b>${esc(perfil.usuario)}.lo-que-quieras@${esc(DOMINIO)}</b>`;
+  caja.classList.remove("oculto");
+}
+
+/* ---------- Cuenta sin acceso: muestra el UID ---------- */
 function mostrarSinAcceso() {
   const user = auth.currentUser;
   if (!user) return;
+  $("login").classList.add("oculto");
   $("app").classList.add("oculto");
   $("sinAcceso").classList.remove("oculto");
   $("uidCuenta").textContent = user.email || "";
@@ -267,16 +445,40 @@ $("btnCopiarUid").onclick = async () => {
 };
 $("btnSalirSinAcceso").onclick = () => { $("sinAcceso").classList.add("oculto"); signOut(auth); };
 
+/* ---------- Filtro de direcciones ---------- */
+// El admin ve por defecto solo sus correos; puede elegir ver los de cada amigo.
 function actualizarFiltroPara() {
   const sel = $("filtroPara");
   const actual = sel.value;
-  const direcciones = [...new Set(correos.map((c) => c.para).filter(Boolean))].sort();
-  sel.innerHTML = `<option value="">Todas las direcciones (${correos.length})</option>` +
-    direcciones.map((d) => {
-      const n = correos.filter((c) => c.para === d).length;
-      return `<option value="${esc(d)}">${esc(d)} (${n})</option>`;
-    }).join("");
-  sel.value = direcciones.includes(actual) ? actual : "";
+  const opciones = [];
+  if (esAdmin) {
+    const mios = correos.filter((c) => !c.dueno);
+    opciones.push(["", `Mis correos (${mios.length})`]);
+    const amigos = [...new Set(correos.filter((c) => c.dueno).map((c) => c.usuario || "?"))].sort();
+    if (amigos.length) opciones.push(["*", `Todos, con amigos (${correos.length})`]);
+    for (const d of [...new Set(mios.map((c) => c.para).filter(Boolean))].sort())
+      opciones.push(["para:" + d, `${d} (${mios.filter((c) => c.para === d).length})`]);
+    for (const u of amigos)
+      opciones.push(["amigo:" + u, `👤 ${u} (${correos.filter((c) => c.dueno && (c.usuario || "?") === u).length})`]);
+  } else {
+    opciones.push(["", `Todas mis direcciones (${correos.length})`]);
+    for (const d of [...new Set(correos.map((c) => c.para).filter(Boolean))].sort())
+      opciones.push(["para:" + d, `${d} (${correos.filter((c) => c.para === d).length})`]);
+  }
+  sel.innerHTML = opciones.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  sel.value = opciones.some(([v]) => v === actual) ? actual : "";
+}
+
+function correosVisibles() {
+  const f = $("filtroPara").value;
+  return correos.filter((c) => {
+    if (!esAdmin) return !f || c.para === f.slice(5);
+    if (f === "") return !c.dueno;
+    if (f === "*") return true;
+    if (f.startsWith("para:")) return !c.dueno && c.para === f.slice(5);
+    if (f.startsWith("amigo:")) return c.dueno && (c.usuario || "?") === f.slice(6);
+    return true;
+  });
 }
 
 $("buscar").oninput = pintarLista;
@@ -284,19 +486,15 @@ $("filtroPara").onchange = pintarLista;
 
 function pintarLista() {
   const texto = $("buscar").value.trim().toLowerCase();
-  const para = $("filtroPara").value;
-  const filtrados = correos.filter((c) => {
-    if (para && c.para !== para) return false;
-    if (!texto) return true;
-    return [c.asunto, c.de, c.deNombre, c.resumen, c.texto].join(" ").toLowerCase().includes(texto);
-  });
+  const filtrados = correosVisibles().filter((c) =>
+    !texto || [c.asunto, c.de, c.deNombre, c.resumen, c.texto].join(" ").toLowerCase().includes(texto));
 
-  const noLeidos = correos.filter((c) => !c.leido).length;
+  const noLeidos = correos.filter((c) => !c.leido && (!esAdmin || !c.dueno)).length;
   $("contador").textContent = noLeidos;
   $("contador").classList.toggle("oculto", noLeidos === 0);
 
   if (!filtrados.length) {
-    $("lista").innerHTML = `<div class="vacio">${correos.length ? "Nada coincide con la búsqueda." : "Todavía no llegó ningún correo."}</div>`;
+    $("lista").innerHTML = `<div class="vacio">${correos.length ? "No hay correos acá." : "Todavía no llegó ningún correo."}</div>`;
     return;
   }
   $("lista").innerHTML = filtrados.map((c) => `
@@ -304,7 +502,7 @@ function pintarLista() {
       <div class="fila1"><span class="de">${esc(c.deNombre || c.de)}</span><span class="fecha">${fechaCorta(c.recibido)}</span></div>
       <div class="asunto">${esc(c.asunto)}</div>
       <div class="resumen">${esc(c.resumen || "")}</div>
-      <div class="para">→ ${esc(c.para || "")}</div>
+      <div class="para">→ ${esc(c.para || "")}${esAdmin && c.dueno ? ` <span class="etiqueta">👤 ${esc(c.usuario || "amigo")}</span>` : ""}</div>
     </div>`).join("");
   $("lista").querySelectorAll(".item").forEach((el) => el.onclick = () => abrir(el.dataset.id));
 }
@@ -315,7 +513,8 @@ function abrir(id) {
   if (!c) return;
   seleccionado = id;
   $("principal").classList.add("verDetalle");
-  if (!c.leido) updateDoc(doc(db, "correos", id), { leido: true }).catch(() => {});
+  // El admin no marca como leídos los correos de sus amigos
+  if (!c.leido && (!esAdmin || !c.dueno)) updateDoc(doc(db, "correos", id), { leido: true }).catch(() => {});
 
   const codigo = detectarCodigo(c);
   const adj = (c.adjuntos || []).map((a) => `<span class="adjunto">📎 ${esc(a.nombre)} · ${tamano(a.tamano)}</span>`).join("");
@@ -332,7 +531,7 @@ function abrir(id) {
       <h2>${esc(c.asunto)}</h2>
       <div class="meta">
         <div>De: <b>${esc(c.deNombre ? c.deNombre + " <" + c.de + ">" : c.de)}</b></div>
-        <div>Para: <b>${esc(c.para)}</b></div>
+        <div>Para: <b>${esc(c.para)}</b>${esAdmin && c.dueno ? ` <span class="etiqueta">👤 ${esc(c.usuario || "amigo")}</span>` : ""}</div>
         <div>${fechaLarga(c.recibido)}</div>
       </div>
       ${codigo ? `<div class="codigo">Código: <strong>${esc(codigo)}</strong><button class="btn chico" id="btnCopiar">Copiar</button></div>` : ""}
@@ -369,6 +568,166 @@ function cerrarDetalle() {
   $("principal").classList.remove("verDetalle");
   $("detalle").innerHTML = `<div id="detalleVacio">Elegí un correo para leerlo</div>`;
   pintarLista();
+}
+
+/* ---------- Modales ---------- */
+function abrirModal(id) { $(id).classList.remove("oculto"); }
+function cerrarModal(id) { $(id).classList.add("oculto"); }
+document.querySelectorAll("[data-cerrar]").forEach((b) => b.onclick = () => cerrarModal(b.dataset.cerrar));
+$("modalUsuarios").onclick = (e) => { if (e.target.id === "modalUsuarios") cerrarModal("modalUsuarios"); };
+
+/* ---------- Cambiar contraseña ---------- */
+function abrirCambioClave(obligatorio) {
+  $("formClave").reset();
+  $("errorClave").textContent = "";
+  $("cerrarClave").classList.toggle("oculto", obligatorio);
+  $("tituloClave").textContent = obligatorio ? "Elegí tu contraseña" : "Cambiar contraseña";
+  $("ayudaClave").textContent = obligatorio
+    ? "Es tu primer ingreso: reemplazá la contraseña provisoria por una tuya (al menos 6 caracteres). Nadie más la va a conocer."
+    : "Elegí una contraseña nueva, de al menos 6 caracteres.";
+  abrirModal("modalClave");
+  setTimeout(() => $("clave1").focus(), 50);
+}
+$("btnMiClave").onclick = () => { cerrarMenu(); abrirCambioClave(false); };
+
+$("formClave").onsubmit = async (e) => {
+  e.preventDefault();
+  $("errorClave").textContent = "";
+  const c1 = $("clave1").value, c2 = $("clave2").value;
+  if (c1.length < 6) { $("errorClave").textContent = "Tiene que tener al menos 6 caracteres."; return; }
+  if (c1 !== c2) { $("errorClave").textContent = "Las dos contraseñas no coinciden."; return; }
+  $("btnGuardarClave").disabled = true;
+  try {
+    await updatePassword(auth.currentUser, c1);
+    if (perfil && perfil.debeCambiar) {
+      await updateDoc(doc(db, "usuarios", auth.currentUser.uid), { debeCambiar: false });
+      perfil.debeCambiar = false;
+    }
+    cerrarModal("modalClave");
+    alerta("✅ Contraseña actualizada");
+  } catch (err) {
+    $("errorClave").textContent = err.code === "auth/requires-recent-login"
+      ? "Por seguridad, cerrá sesión, volvé a entrar y probá de nuevo."
+      : "No se pudo cambiar: " + (err.code || err.message);
+  } finally {
+    $("btnGuardarClave").disabled = false;
+  }
+};
+
+/* ---------- Administrar usuarios (solo admin) ---------- */
+let usuarios = [];
+$("btnUsuarios").onclick = () => {
+  cerrarMenu();
+  $("errorUsuarios").textContent = "";
+  $("datosNuevo").classList.add("oculto");
+  $("formNuevo").reset();
+  $("nuevaClave").value = generarClave();
+  abrirModal("modalUsuarios");
+  if (!desuscribirUsuarios) {
+    desuscribirUsuarios = onSnapshot(collection(db, "usuarios"), (snap) => {
+      usuarios = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).sort((a, b) => a.usuario.localeCompare(b.usuario));
+      pintarUsuarios();
+    }, (err) => { $("errorUsuarios").textContent = "No se pudieron leer los usuarios: " + err.message; });
+  }
+};
+$("btnGenerar").onclick = () => { $("nuevaClave").value = generarClave(); };
+$("nuevoUsuario").oninput = (e) => { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""); };
+
+function generarClave() {
+  const letras = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const r = crypto.getRandomValues(new Uint32Array(10));
+  return Array.from(r, (n) => letras[n % letras.length]).join("");
+}
+
+$("formNuevo").onsubmit = async (e) => {
+  e.preventDefault();
+  $("errorUsuarios").textContent = "";
+  $("datosNuevo").classList.add("oculto");
+  const usuario = $("nuevoUsuario").value.trim().toLowerCase();
+  const clave = $("nuevaClave").value;
+  if (!NOMBRE_VALIDO.test(usuario)) {
+    $("errorUsuarios").textContent = "El usuario tiene que tener de 3 a 20 caracteres: letras minúsculas, números, guion o guion bajo (sin puntos ni espacios).";
+    return;
+  }
+  if (clave.length < 6) { $("errorUsuarios").textContent = "La contraseña tiene que tener al menos 6 caracteres."; return; }
+  $("btnCrear").disabled = true;
+  // Se usa una "segunda conexión" para crear la cuenta sin cerrar tu sesión de admin
+  const appAlta = initializeApp(firebaseConfig, "alta-" + Date.now());
+  const authAlta = getAuth(appAlta);
+  try {
+    if ((await getDoc(doc(db, "nombres", usuario))).exists()) throw { code: "nombre-ocupado" };
+    const cred = await createUserWithEmailAndPassword(authAlta, emailInterno(usuario), clave);
+    const lote = writeBatch(db);
+    lote.set(doc(db, "usuarios", cred.user.uid), { usuario, activo: true, debeCambiar: true, creado: serverTimestamp() });
+    lote.set(doc(db, "nombres", usuario), { uid: cred.user.uid });
+    await lote.commit();
+    await signOut(authAlta);
+
+    const link = location.href.split("#")[0].split("?")[0];
+    const texto = `Tu cuenta de correo:\nPanel: ${link}\nUsuario: ${usuario}\nContraseña provisoria: ${clave}\nTus direcciones: ${usuario}@${DOMINIO} o ${usuario}.lo-que-quieras@${DOMINIO}\n(Al entrar la primera vez te va a pedir que elijas tu propia contraseña.)`;
+    $("datosNuevo").innerHTML = `<b>✅ Usuario "${esc(usuario)}" creado.</b> Pasale estos datos:<pre>${esc(texto)}</pre><button class="btn chico" id="btnCopiarDatos">Copiar datos</button>`;
+    $("datosNuevo").classList.remove("oculto");
+    $("btnCopiarDatos").onclick = async () => {
+      try { await navigator.clipboard.writeText(texto); $("btnCopiarDatos").textContent = "¡Copiado!"; } catch {}
+    };
+    $("formNuevo").reset();
+    $("nuevaClave").value = generarClave();
+  } catch (err) {
+    $("errorUsuarios").textContent =
+      err.code === "nombre-ocupado" ? "Ya existe un usuario con ese nombre." :
+      err.code === "auth/email-already-in-use" ? "Ese nombre ya se usó antes. Elegí otro, o borralo en Firebase → Authentication y probá de nuevo." :
+      err.code === "auth/operation-not-allowed" ? "Falta activar el acceso con correo y contraseña en Firebase → Authentication → Método de acceso." :
+      "No se pudo crear: " + (err.code || err.message);
+  } finally {
+    $("btnCrear").disabled = false;
+  }
+};
+
+function pintarUsuarios() {
+  if (!usuarios.length) {
+    $("listaUsuarios").innerHTML = `<div class="vacio">Todavía no creaste ningún usuario.</div>`;
+    return;
+  }
+  $("listaUsuarios").innerHTML = usuarios.map((u) => `
+    <div class="filaUsuario ${u.activo ? "" : "inactivo"}">
+      <div class="avatar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.4 8.2-6.4s7.3 2.4 8.2 6.4c.1.5-.3.8-.8.8H4.6c-.5 0-.9-.3-.8-.8z"/></svg></div>
+      <div class="datosUsuario">
+        <b>${esc(u.usuario)}</b>
+        <span>${esc(u.usuario)}@… · ${esc(u.usuario)}.*@…</span>
+        <span class="estado">${u.activo ? (u.debeCambiar ? "Activo · todavía no eligió su contraseña" : "Activo") : "Desactivado"}</span>
+      </div>
+      <button class="btn gris chico" data-accion="activar" data-uid="${u.uid}">${u.activo ? "Desactivar" : "Activar"}</button>
+      <button class="btn gris chico peligro" data-accion="borrar" data-uid="${u.uid}">Eliminar</button>
+    </div>`).join("");
+  $("listaUsuarios").querySelectorAll("button[data-accion]").forEach((b) => b.onclick = () => accionUsuario(b.dataset.accion, b.dataset.uid));
+}
+
+async function accionUsuario(accion, uid) {
+  const u = usuarios.find((x) => x.uid === uid);
+  if (!u) return;
+  $("errorUsuarios").textContent = "";
+  try {
+    if (accion === "activar") {
+      await updateDoc(doc(db, "usuarios", uid), { activo: !u.activo });
+    } else if (accion === "borrar") {
+      if (!confirm(`¿Eliminar al usuario "${u.usuario}"?\n\nYa no va a poder entrar, y los correos nuevos para ${u.usuario}@… te van a llegar a vos. Sus correos viejos quedan guardados (los ves en "Todos, con amigos").`)) return;
+      const lote = writeBatch(db);
+      lote.delete(doc(db, "usuarios", uid));
+      lote.delete(doc(db, "nombres", u.usuario));
+      await lote.commit();
+    }
+  } catch (err) {
+    $("errorUsuarios").textContent = "No se pudo: " + (err.code || err.message);
+  }
+}
+
+/* ---------- Aviso flotante ---------- */
+function alerta(texto) {
+  const a = document.createElement("div");
+  a.className = "toast"; a.textContent = texto;
+  document.body.appendChild(a);
+  setTimeout(() => a.classList.add("visible"), 10);
+  setTimeout(() => { a.classList.remove("visible"); setTimeout(() => a.remove(), 400); }, 2600);
 }
 
 /* ---------- Cuerpo del correo en modo oscuro ---------- */

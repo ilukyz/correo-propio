@@ -80,6 +80,23 @@ Si dice **✅ Correo de prueba guardado**, abrí el panel y tiene que aparecer.
 5. **Routing rules** → **Catch-all address** → acción **Send to a Worker** → `correo-propio` → **Save** → activarlo.
 6. Listo: cualquier `algo@tudominio.com.ar` llega al panel. Mandate un mail de prueba desde tu Gmail.
 
+## Usuarios para amigos
+
+Desde el panel (personita → **Administrar usuarios**) creás cuentas con **usuario y contraseña provisoria**.
+Cada amigo recibe los correos que empiezan con su nombre: `juan@tudominio.com.ar` o `juan.loquequiera@tudominio.com.ar`,
+y ve solo los suyos. La primera vez que entra, el panel le pide que elija su propia contraseña.
+
+Requisitos (una sola vez):
+1. Firebase → **Authentication** → **Método de acceso** → **Correo electrónico/contraseña** → Habilitar.
+2. Pegar en Firestore → **Reglas** el contenido actual de `firestore.rules`.
+
+Para probar sin dominio: `https://TU-WORKER.workers.dev/test?clave=TU_CLAVE&para=juan.prueba@tudominio.com.ar`
+
+Notas:
+- Vos, como administrador, podés ver los correos de tus amigos (filtro "Todos, con amigos").
+- Solo tus correos (no los de tus amigos) se reenvían a `REENVIAR_A`.
+- Al eliminar un usuario ya no puede entrar y sus direcciones vuelven a ser tuyas.
+
 ---
 
 ## Límites a tener en cuenta

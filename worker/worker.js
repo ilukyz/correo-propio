@@ -16,6 +16,12 @@
  *                                         verificado en Email Routing.
  *   CLAVE_TEST                (opcional) → una palabra secreta para probar el
  *                                         guardado entrando a /test?clave=...
+ *                                         (con &para=juan.algo@tudominio.com.ar simula
+ *                                         un correo para un amigo)
+ *
+ * Usuarios amigos: si la dirección es "juan@..." o "juan.loquesea@..." y existe
+ * el usuario "juan" (colección "nombres"), el correo queda guardado como suyo.
+ * Cualquier otra dirección es del administrador.
  */
 
 const COLECCION = "correos";
@@ -26,12 +32,17 @@ export default {
   // Se ejecuta cada vez que llega un correo
   async email(message, env, ctx) {
     let guardado = false;
+    let dueno = null;
     try {
       const bytes = new Uint8Array(await new Response(message.raw).arrayBuffer());
       const mail = parsearCorreo(bytes);
+      const para = (message.to || "").toLowerCase();
+      dueno = await buscarDueno(env, para);
 
       await guardarEnFirestore(env, {
-        para: (message.to || "").toLowerCase(),
+        para,
+        dueno: dueno ? dueno.uid : "",
+        usuario: dueno ? dueno.usuario : "",
         de: (message.from || mail.deCorreo || "").toLowerCase(),
         deNombre: mail.deNombre || "",
         asunto: mail.asunto || "(sin asunto)",
@@ -48,7 +59,8 @@ export default {
       console.log("Error guardando el correo:", err && err.stack ? err.stack : err);
     }
 
-    if (env.REENVIAR_A) {
+    // Solo se reenvían a tu Gmail los correos tuyos (no los de tus amigos)
+    if (env.REENVIAR_A && !dueno) {
       try {
         await message.forward(env.REENVIAR_A);
       } catch (err) {
@@ -68,8 +80,12 @@ export default {
         return texto("No autorizado. Revisá la variable CLAVE_TEST.", 401);
       }
       try {
+        const para = (url.searchParams.get("para") || "prueba@midominio.com.ar").toLowerCase();
+        const dueno = await buscarDueno(env, para);
         await guardarEnFirestore(env, {
-          para: "prueba@midominio.com.ar",
+          para,
+          dueno: dueno ? dueno.uid : "",
+          usuario: dueno ? dueno.usuario : "",
           de: "test@ejemplo.com",
           deNombre: "Correo de prueba",
           asunto: "✅ Prueba del worker",
@@ -81,7 +97,8 @@ export default {
           recibido: new Date(),
           leido: false,
         });
-        return texto("✅ Correo de prueba guardado. Abrí el panel para verlo.");
+        return texto("✅ Correo de prueba guardado para " + para +
+          (dueno ? " (es del usuario " + dueno.usuario + ")" : " (es tuyo)") + ". Abrí el panel para verlo.");
       } catch (err) {
         return texto("❌ Error: " + (err && err.message ? err.message : err), 500);
       }
@@ -163,6 +180,28 @@ async function guardarEnFirestore(env, doc) {
     body: JSON.stringify({ fields: aCamposFirestore(doc) }),
   });
   if (!res.ok) throw new Error("Firestore respondió " + res.status + ": " + (await res.text()));
+}
+
+// Devuelve { uid, usuario } si la dirección pertenece a un amigo, o null si es del admin
+async function buscarDueno(env, para) {
+  const local = (para.split("@")[0] || "").toLowerCase().split("+")[0];
+  const nombre = local.split(".")[0];
+  if (!/^[a-z0-9_-]{3,20}$/.test(nombre)) return null;
+  try {
+    const { token, proyecto } = await obtenerToken(env);
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${proyecto}/databases/(default)/documents/nombres/${nombre}`,
+      { headers: { authorization: "Bearer " + token } }
+    );
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error("Firestore respondió " + res.status);
+    const json = await res.json();
+    const uid = json.fields && json.fields.uid && json.fields.uid.stringValue;
+    return uid ? { uid, usuario: nombre } : null;
+  } catch (err) {
+    console.log("No se pudo buscar el dueño de " + para + ":", err);
+    return null;
+  }
 }
 
 function aValorFirestore(v) {

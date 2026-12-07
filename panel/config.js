@@ -2,8 +2,7 @@
 //  CONFIGURACIÓN DEL PANEL — editá solo este archivo
 // ==========================================================
 
-// 1) Pegá acá el firebaseConfig de tu proyecto
-//    (Firebase → ⚙️ Configuración del proyecto → Tus apps → Web)
+// 1) Datos de tu proyecto de Firebase
 export const firebaseConfig = {
   apiKey: "AIzaSyDX8ODH_A847xUQfvvZjDG3Loila4SSSKE",
   authDomain: "mi-correo-aa27a.firebaseapp.com",
@@ -16,5 +15,9 @@ export const firebaseConfig = {
 // 2) Nombre que se ve arriba del panel
 export const NOMBRE_PANEL = "Mi Correo";
 
-// Quién puede entrar NO se configura acá: lo deciden las reglas de Firestore
-// con tu UID. Si entrás y no tenés acceso, el panel te muestra tu UID para copiarlo.
+// 3) Tu UID de administrador (el mismo que está en firestore.rules)
+export const ADMIN_UID = "n3HoIWzlk1b5CbbiC1lwFx7ZmLf2";
+
+// 4) Tu dominio, cuando lo compres (ej. "midominio.com.ar").
+//    Se usa para mostrarle a cada amigo qué direcciones puede usar.
+export const DOMINIO = "tudominio.com.ar";

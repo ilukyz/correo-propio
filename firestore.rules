@@ -2,14 +2,42 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Solo tu cuenta (identificada por su UID) puede leer, marcar como leído
-    // y borrar correos. Reemplazá n3HoIWzlk1b5CbbiC1lwFx7ZmLf2 por el código que te muestra el panel.
-    // Nadie puede crear correos desde el navegador: los crea el Worker
-    // con la cuenta de servicio (que no pasa por estas reglas).
+    // El administrador (vos), identificado por su UID
+    function esAdmin() {
+      return request.auth != null && request.auth.uid == "n3HoIWzlk1b5CbbiC1lwFx7ZmLf2";
+    }
+
+    // Un amigo con cuenta creada y activa
+    function amigoActivo() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.activo == true;
+    }
+
+    // CORREOS: vos ves todos; cada amigo solo los suyos.
+    // Nadie puede crear correos desde el navegador: los crea el Worker.
     match /correos/{id} {
-      allow read, update, delete: if request.auth != null
-                                  && request.auth.uid == "n3HoIWzlk1b5CbbiC1lwFx7ZmLf2";
+      allow read, delete: if esAdmin()
+        || (resource.data.dueno == request.auth.uid && amigoActivo());
+      allow update: if esAdmin()
+        || (resource.data.dueno == request.auth.uid && amigoActivo()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leido']));
       allow create: if false;
+    }
+
+    // USUARIOS (amigos): los creás y administrás vos.
+    // Cada amigo puede leer su ficha y marcar que ya cambió la contraseña.
+    match /usuarios/{uid} {
+      allow read: if esAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, delete: if esAdmin();
+      allow update: if esAdmin()
+        || (request.auth != null && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['debeCambiar'])
+            && request.resource.data.debeCambiar == false);
+    }
+
+    // NOMBRES: qué usuario es dueño de cada prefijo (juan → uid). Solo vos.
+    match /nombres/{nombre} {
+      allow read, write: if esAdmin();
     }
 
     // Todo lo demás, cerrado.
