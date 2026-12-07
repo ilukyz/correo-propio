@@ -5,12 +5,12 @@
 // 1) Pegá acá el firebaseConfig de tu proyecto
 //    (Firebase → ⚙️ Configuración del proyecto → Tus apps → Web)
 export const firebaseConfig = {
-  apiKey: "PEGAR_AQUI",
-  authDomain: "PEGAR_AQUI.firebaseapp.com",
-  projectId: "PEGAR_AQUI",
-  storageBucket: "PEGAR_AQUI.appspot.com",
-  messagingSenderId: "PEGAR_AQUI",
-  appId: "PEGAR_AQUI",
+  apiKey: "AIzaSyDX8ODH_A847xUQfvvZjDG3Loila4SSSKE",
+  authDomain: "mi-correo-aa27a.firebaseapp.com",
+  projectId: "mi-correo-aa27a",
+  storageBucket: "mi-correo-aa27a.firebasestorage.app",
+  messagingSenderId: "574172494271",
+  appId: "1:574172494271:web:247689ca5508500c95490a",
 };
 
 // 2) Nombre que se ve arriba del panel
