@@ -20,4 +20,4 @@ export const ADMIN_UID = "n3HoIWzlk1b5CbbiC1lwFx7ZmLf2";
 
 // 4) Tu dominio, cuando lo compres (ej. "midominio.com.ar").
 //    Se usa para mostrarle a cada amigo qué direcciones puede usar.
-export const DOMINIO = "tudominio.com.ar";
+export const DOMINIO = "foreverboost.com.ar";
