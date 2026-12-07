@@ -182,7 +182,7 @@ async function guardarEnFirestore(env, doc) {
   if (!res.ok) throw new Error("Firestore respondió " + res.status + ": " + (await res.text()));
 }
 
-// Devuelve { uid, usuario } si la dirección pertenece a un amigo, o null si es del admin
+// Devuelve { uid: gmail del amigo, usuario } si la dirección es de un amigo, o null si es del admin
 async function buscarDueno(env, para) {
   const local = (para.split("@")[0] || "").toLowerCase().split("+")[0];
   const nombre = local.split(".")[0];
@@ -196,8 +196,9 @@ async function buscarDueno(env, para) {
     if (res.status === 404) return null;
     if (!res.ok) throw new Error("Firestore respondió " + res.status);
     const json = await res.json();
-    const uid = json.fields && json.fields.uid && json.fields.uid.stringValue;
-    return uid ? { uid, usuario: nombre } : null;
+    const f = json.fields || {};
+    const email = (f.email && f.email.stringValue) || "";
+    return email ? { uid: email.toLowerCase(), usuario: nombre } : null;
   } catch (err) {
     console.log("No se pudo buscar el dueño de " + para + ":", err);
     return null;

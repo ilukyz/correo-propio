@@ -177,14 +177,8 @@
   <div class="tarjeta">
     <div class="logo" style="width:56px;height:56px;border-radius:16px;font-size:28px;margin:0 auto 16px">📬</div>
     <h1 id="tituloLogin">Panel de correo</h1>
-    <p>Ingresá con tu usuario y contraseña</p>
-    <form id="formLogin" class="formulario" autocomplete="on">
-      <label>Usuario<input id="loginUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-      <label>Contraseña<input id="loginClave" type="password" autocomplete="current-password" required></label>
-      <button class="btn" type="submit" id="btnEntrar">Ingresar</button>
-    </form>
-    <div class="separador"><span>o</span></div>
-    <button class="btn gris" id="btnGoogle" style="width:100%">Entrar con Google</button>
+    <p>Entrá con tu cuenta de Google</p>
+    <button class="btn" id="btnGoogle" style="width:100%;height:50px">Entrar con Google</button>
     <div id="errorLogin" class="error"></div>
   </div>
 </section>
@@ -220,10 +214,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg>
           Administrar usuarios
         </button>
-        <button class="menuItem neutro oculto" id="btnMiClave" role="menuitem">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-          Cambiar contraseña
-        </button>
         <button class="menuItem" id="btnSalir" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
           Cerrar sesión
@@ -253,13 +243,11 @@
       <h2 id="tituloUsuarios">Usuarios</h2>
       <button class="cerrarModal" data-cerrar="modalUsuarios" aria-label="Cerrar">×</button>
     </div>
-    <p class="ayuda">Cada usuario recibe los correos que empiezan con su nombre: <b>juan@</b> o <b>juan.loquequiera@</b> tu dominio. Ve solo los suyos.</p>
+    <p class="ayuda">Cada usuario recibe los correos que empiezan con su nombre: <b>juan@</b> o <b>juan.loquequiera@</b> tu dominio. Entra al panel con <b>su Gmail</b> y ve solo los suyos.</p>
     <form id="formNuevo" class="formulario fila">
       <label>Usuario<input id="nuevoUsuario" placeholder="juan" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
-      <label>Contraseña provisoria
-        <span class="conBoton"><input id="nuevaClave" minlength="6" required><button type="button" class="btn gris chico" id="btnGenerar">Generar</button></span>
-      </label>
-      <button class="btn" type="submit" id="btnCrear">Crear usuario</button>
+      <label>Gmail de tu amigo<input id="nuevoEmail" type="email" placeholder="juan@gmail.com" autocapitalize="none" spellcheck="false" required></label>
+      <button class="btn" type="submit" id="btnCrear">Agregar</button>
     </form>
     <div id="errorUsuarios" class="error"></div>
     <div id="datosNuevo" class="aviso oculto"></div>
@@ -267,29 +255,11 @@
   </div>
 </div>
 
-<!-- MODAL: CAMBIAR CONTRASEÑA -->
-<div class="fondoModal oculto" id="modalClave">
-  <div class="modal" role="dialog" aria-labelledby="tituloClave">
-    <div class="modalCab">
-      <h2 id="tituloClave">Cambiar contraseña</h2>
-      <button class="cerrarModal" data-cerrar="modalClave" id="cerrarClave" aria-label="Cerrar">×</button>
-    </div>
-    <p class="ayuda" id="ayudaClave">Elegí una contraseña nueva, de al menos 6 caracteres.</p>
-    <form id="formClave" class="formulario">
-      <label>Contraseña nueva<input id="clave1" type="password" autocomplete="new-password" minlength="6" required></label>
-      <label>Repetila<input id="clave2" type="password" autocomplete="new-password" minlength="6" required></label>
-      <button class="btn" type="submit" id="btnGuardarClave">Guardar contraseña</button>
-    </form>
-    <div id="errorClave" class="error"></div>
-  </div>
-</div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-         updatePassword, onAuthStateChanged, signOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, setDoc, updateDoc,
+import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, updateDoc,
          deleteDoc, writeBatch, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, NOMBRE_PANEL, ADMIN_UID, DOMINIO } from "./config.js";
@@ -304,34 +274,16 @@ $("tituloApp").textContent = NOMBRE_PANEL;
 $("tituloLogin").textContent = NOMBRE_PANEL;
 
 const NOMBRE_VALIDO = /^[a-z0-9_-]{3,20}$/;
-// Los usuarios entran con "usuario + contraseña"; por dentro Firebase usa un email interno.
-const emailInterno = (usuario) => `${usuario}@${firebaseConfig.authDomain}`;
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 let correos = [];
 let seleccionado = null;
 let desuscribir = null;
 let desuscribirUsuarios = null;
 let esAdmin = false;
-let perfil = null; // datos del amigo (usuario, debeCambiar…)
+let perfil = null; // datos del amigo (usuario, email…)
 
 /* ---------- Login ---------- */
-$("formLogin").onsubmit = async (e) => {
-  e.preventDefault();
-  $("errorLogin").textContent = "";
-  const usuario = $("loginUsuario").value.trim().toLowerCase();
-  if (!NOMBRE_VALIDO.test(usuario)) { $("errorLogin").textContent = "Usuario o contraseña incorrectos."; return; }
-  $("btnEntrar").disabled = true;
-  try {
-    await signInWithEmailAndPassword(auth, emailInterno(usuario), $("loginClave").value);
-    $("loginClave").value = "";
-  } catch (err) {
-    $("errorLogin").textContent = err.code === "auth/too-many-requests"
-      ? "Demasiados intentos. Esperá unos minutos."
-      : "Usuario o contraseña incorrectos.";
-  } finally {
-    $("btnEntrar").disabled = false;
-  }
-};
 $("btnGoogle").onclick = async () => {
   $("errorLogin").textContent = "";
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
@@ -353,7 +305,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   cerrarMenu();
   if (!$("modalUsuarios").classList.contains("oculto")) cerrarModal("modalUsuarios");
-  if (!$("modalClave").classList.contains("oculto") && !(perfil && perfil.debeCambiar)) cerrarModal("modalClave");
 });
 
 /* ---------- Quién entró ---------- */
@@ -361,7 +312,7 @@ onAuthStateChanged(auth, async (user) => {
   if (desuscribir) { desuscribir(); desuscribir = null; }
   if (desuscribirUsuarios) { desuscribirUsuarios(); desuscribirUsuarios = null; }
   correos = []; seleccionado = null; perfil = null; esAdmin = false;
-  cerrarModal("modalUsuarios"); cerrarModal("modalClave");
+  cerrarModal("modalUsuarios");
 
   if (!user) {
     $("app").classList.add("oculto");
@@ -370,15 +321,14 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
-  const conClave = user.providerData.some((p) => p.providerId === "password");
   esAdmin = user.uid === ADMIN_UID;
+  const email = (user.email || "").toLowerCase();
 
   if (!esAdmin) {
     let ficha = null;
-    try { ficha = await getDoc(doc(db, "usuarios", user.uid)); } catch {}
+    try { ficha = await getDoc(doc(db, "usuarios", email)); } catch {}
     if (!ficha || !ficha.exists()) {
-      if (conClave) return expulsar("Tu cuenta ya no existe. Hablá con el administrador.");
-      return mostrarSinAcceso();
+      return expulsar(`La cuenta ${email} no tiene acceso. Pedile al administrador que te agregue.`);
     }
     perfil = ficha.data();
     if (perfil.activo !== true) return expulsar("Tu cuenta está desactivada. Hablá con el administrador.");
@@ -387,15 +337,12 @@ onAuthStateChanged(auth, async (user) => {
   $("sinAcceso").classList.add("oculto");
   $("login").classList.add("oculto");
   $("app").classList.remove("oculto");
-  $("usuario").textContent = esAdmin ? (user.email || "Administrador") : perfil.usuario;
-  $("menuRol").textContent = esAdmin ? "Administrador" : "Sesión iniciada";
+  $("usuario").textContent = email || "Sesión iniciada";
+  $("menuRol").textContent = esAdmin ? "Administrador" : "Usuario: " + perfil.usuario;
   $("btnUsuarios").classList.toggle("oculto", !esAdmin);
-  $("btnMiClave").classList.toggle("oculto", !conClave);
   mostrarMisDirecciones();
   cerrarDetalle();
-  escuchar(user.uid);
-
-  if (perfil && perfil.debeCambiar) abrirCambioClave(true);
+  escuchar(email);
 });
 
 async function expulsar(mensaje) {
@@ -404,10 +351,10 @@ async function expulsar(mensaje) {
 }
 
 /* ---------- Datos en tiempo real ---------- */
-function escuchar(uid) {
+function escuchar(email) {
   const q = esAdmin
     ? query(collection(db, "correos"), orderBy("recibido", "desc"), limit(500))
-    : query(collection(db, "correos"), where("dueno", "==", uid), limit(500));
+    : query(collection(db, "correos"), where("dueno", "==", email), limit(500));
   desuscribir = onSnapshot(q, (snap) => {
     correos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (aFecha(b.recibido) || 0) - (aFecha(a.recibido) || 0));
@@ -576,44 +523,6 @@ function cerrarModal(id) { $(id).classList.add("oculto"); }
 document.querySelectorAll("[data-cerrar]").forEach((b) => b.onclick = () => cerrarModal(b.dataset.cerrar));
 $("modalUsuarios").onclick = (e) => { if (e.target.id === "modalUsuarios") cerrarModal("modalUsuarios"); };
 
-/* ---------- Cambiar contraseña ---------- */
-function abrirCambioClave(obligatorio) {
-  $("formClave").reset();
-  $("errorClave").textContent = "";
-  $("cerrarClave").classList.toggle("oculto", obligatorio);
-  $("tituloClave").textContent = obligatorio ? "Elegí tu contraseña" : "Cambiar contraseña";
-  $("ayudaClave").textContent = obligatorio
-    ? "Es tu primer ingreso: reemplazá la contraseña provisoria por una tuya (al menos 6 caracteres). Nadie más la va a conocer."
-    : "Elegí una contraseña nueva, de al menos 6 caracteres.";
-  abrirModal("modalClave");
-  setTimeout(() => $("clave1").focus(), 50);
-}
-$("btnMiClave").onclick = () => { cerrarMenu(); abrirCambioClave(false); };
-
-$("formClave").onsubmit = async (e) => {
-  e.preventDefault();
-  $("errorClave").textContent = "";
-  const c1 = $("clave1").value, c2 = $("clave2").value;
-  if (c1.length < 6) { $("errorClave").textContent = "Tiene que tener al menos 6 caracteres."; return; }
-  if (c1 !== c2) { $("errorClave").textContent = "Las dos contraseñas no coinciden."; return; }
-  $("btnGuardarClave").disabled = true;
-  try {
-    await updatePassword(auth.currentUser, c1);
-    if (perfil && perfil.debeCambiar) {
-      await updateDoc(doc(db, "usuarios", auth.currentUser.uid), { debeCambiar: false });
-      perfil.debeCambiar = false;
-    }
-    cerrarModal("modalClave");
-    alerta("✅ Contraseña actualizada");
-  } catch (err) {
-    $("errorClave").textContent = err.code === "auth/requires-recent-login"
-      ? "Por seguridad, cerrá sesión, volvé a entrar y probá de nuevo."
-      : "No se pudo cambiar: " + (err.code || err.message);
-  } finally {
-    $("btnGuardarClave").disabled = false;
-  }
-};
-
 /* ---------- Administrar usuarios (solo admin) ---------- */
 let usuarios = [];
 $("btnUsuarios").onclick = () => {
@@ -621,63 +530,52 @@ $("btnUsuarios").onclick = () => {
   $("errorUsuarios").textContent = "";
   $("datosNuevo").classList.add("oculto");
   $("formNuevo").reset();
-  $("nuevaClave").value = generarClave();
   abrirModal("modalUsuarios");
   if (!desuscribirUsuarios) {
     desuscribirUsuarios = onSnapshot(collection(db, "usuarios"), (snap) => {
-      usuarios = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).sort((a, b) => a.usuario.localeCompare(b.usuario));
+      usuarios = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.usuario.localeCompare(b.usuario));
       pintarUsuarios();
     }, (err) => { $("errorUsuarios").textContent = "No se pudieron leer los usuarios: " + err.message; });
   }
 };
-$("btnGenerar").onclick = () => { $("nuevaClave").value = generarClave(); };
 $("nuevoUsuario").oninput = (e) => { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""); };
-
-function generarClave() {
-  const letras = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const r = crypto.getRandomValues(new Uint32Array(10));
-  return Array.from(r, (n) => letras[n % letras.length]).join("");
-}
 
 $("formNuevo").onsubmit = async (e) => {
   e.preventDefault();
   $("errorUsuarios").textContent = "";
   $("datosNuevo").classList.add("oculto");
   const usuario = $("nuevoUsuario").value.trim().toLowerCase();
-  const clave = $("nuevaClave").value;
+  const email = $("nuevoEmail").value.trim().toLowerCase();
   if (!NOMBRE_VALIDO.test(usuario)) {
     $("errorUsuarios").textContent = "El usuario tiene que tener de 3 a 20 caracteres: letras minúsculas, números, guion o guion bajo (sin puntos ni espacios).";
     return;
   }
-  if (clave.length < 6) { $("errorUsuarios").textContent = "La contraseña tiene que tener al menos 6 caracteres."; return; }
+  if (!EMAIL_VALIDO.test(email)) { $("errorUsuarios").textContent = "Escribí el Gmail de tu amigo."; return; }
   $("btnCrear").disabled = true;
-  // Se usa una "segunda conexión" para crear la cuenta sin cerrar tu sesión de admin
-  const appAlta = initializeApp(firebaseConfig, "alta-" + Date.now());
-  const authAlta = getAuth(appAlta);
   try {
     if ((await getDoc(doc(db, "nombres", usuario))).exists()) throw { code: "nombre-ocupado" };
-    const cred = await createUserWithEmailAndPassword(authAlta, emailInterno(usuario), clave);
+    if ((await getDoc(doc(db, "usuarios", email))).exists()) throw { code: "email-ocupado" };
     const lote = writeBatch(db);
-    lote.set(doc(db, "usuarios", cred.user.uid), { usuario, activo: true, debeCambiar: true, creado: serverTimestamp() });
-    lote.set(doc(db, "nombres", usuario), { uid: cred.user.uid });
+    lote.set(doc(db, "usuarios", email), { usuario, email, activo: true, creado: serverTimestamp() });
+    lote.set(doc(db, "nombres", usuario), { email });
     await lote.commit();
-    await signOut(authAlta);
 
     const link = location.href.split("#")[0].split("?")[0];
-    const texto = `Tu cuenta de correo:\nPanel: ${link}\nUsuario: ${usuario}\nContraseña provisoria: ${clave}\nTus direcciones: ${usuario}@${DOMINIO} o ${usuario}.lo-que-quieras@${DOMINIO}\n(Al entrar la primera vez te va a pedir que elijas tu propia contraseña.)`;
-    $("datosNuevo").innerHTML = `<b>✅ Usuario "${esc(usuario)}" creado.</b> Pasale estos datos:<pre>${esc(texto)}</pre><button class="btn chico" id="btnCopiarDatos">Copiar datos</button>`;
+    const texto = `Ya tenés tu correo:
+Panel: ${link}
+Entrá con "Entrar con Google" usando ${email}
+Tus direcciones: ${usuario}@${DOMINIO} o ${usuario}.lo-que-quieras@${DOMINIO}`;
+    $("datosNuevo").innerHTML = `<b>✅ "${esc(usuario)}" agregado.</b> Pasale estos datos:<pre>${esc(texto)}</pre><button class="btn chico" id="btnCopiarDatos">Copiar datos</button>`;
     $("datosNuevo").classList.remove("oculto");
     $("btnCopiarDatos").onclick = async () => {
       try { await navigator.clipboard.writeText(texto); $("btnCopiarDatos").textContent = "¡Copiado!"; } catch {}
     };
     $("formNuevo").reset();
-    $("nuevaClave").value = generarClave();
   } catch (err) {
     $("errorUsuarios").textContent =
       err.code === "nombre-ocupado" ? "Ya existe un usuario con ese nombre." :
-      err.code === "auth/email-already-in-use" ? "Ese nombre ya se usó antes. Elegí otro, o borralo en Firebase → Authentication y probá de nuevo." :
-      err.code === "auth/operation-not-allowed" ? "Falta activar el acceso con correo y contraseña en Firebase → Authentication → Método de acceso." :
-      "No se pudo crear: " + (err.code || err.message);
+      err.code === "email-ocupado" ? "Ese Gmail ya tiene un usuario." :
+      "No se pudo agregar: " + (err.code || err.message);
   } finally {
     $("btnCrear").disabled = false;
   }
@@ -693,26 +591,26 @@ function pintarUsuarios() {
       <div class="avatar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.2c.9-4 4.2-6.4 8.2-6.4s7.3 2.4 8.2 6.4c.1.5-.3.8-.8.8H4.6c-.5 0-.9-.3-.8-.8z"/></svg></div>
       <div class="datosUsuario">
         <b>${esc(u.usuario)}</b>
-        <span>${esc(u.usuario)}@… · ${esc(u.usuario)}.*@…</span>
-        <span class="estado">${u.activo ? (u.debeCambiar ? "Activo · todavía no eligió su contraseña" : "Activo") : "Desactivado"}</span>
+        <span>${esc(u.email)}</span>
+        <span class="estado">${u.activo ? "Activo" : "Desactivado"} · ${esc(u.usuario)}@… y ${esc(u.usuario)}.*@…</span>
       </div>
-      <button class="btn gris chico" data-accion="activar" data-uid="${u.uid}">${u.activo ? "Desactivar" : "Activar"}</button>
-      <button class="btn gris chico peligro" data-accion="borrar" data-uid="${u.uid}">Eliminar</button>
+      <button class="btn gris chico" data-accion="activar" data-id="${u.id}">${u.activo ? "Desactivar" : "Activar"}</button>
+      <button class="btn gris chico peligro" data-accion="borrar" data-id="${u.id}">Eliminar</button>
     </div>`).join("");
-  $("listaUsuarios").querySelectorAll("button[data-accion]").forEach((b) => b.onclick = () => accionUsuario(b.dataset.accion, b.dataset.uid));
+  $("listaUsuarios").querySelectorAll("button[data-accion]").forEach((b) => b.onclick = () => accionUsuario(b.dataset.accion, b.dataset.id));
 }
 
-async function accionUsuario(accion, uid) {
-  const u = usuarios.find((x) => x.uid === uid);
+async function accionUsuario(accion, id) {
+  const u = usuarios.find((x) => x.id === id);
   if (!u) return;
   $("errorUsuarios").textContent = "";
   try {
     if (accion === "activar") {
-      await updateDoc(doc(db, "usuarios", uid), { activo: !u.activo });
+      await updateDoc(doc(db, "usuarios", id), { activo: !u.activo });
     } else if (accion === "borrar") {
       if (!confirm(`¿Eliminar al usuario "${u.usuario}"?\n\nYa no va a poder entrar, y los correos nuevos para ${u.usuario}@… te van a llegar a vos. Sus correos viejos quedan guardados (los ves en "Todos, con amigos").`)) return;
       const lote = writeBatch(db);
-      lote.delete(doc(db, "usuarios", uid));
+      lote.delete(doc(db, "usuarios", id));
       lote.delete(doc(db, "nombres", u.usuario));
       await lote.commit();
     }

@@ -82,13 +82,9 @@ Si dice **✅ Correo de prueba guardado**, abrí el panel y tiene que aparecer.
 
 ## Usuarios para amigos
 
-Desde el panel (personita → **Administrar usuarios**) creás cuentas con **usuario y contraseña provisoria**.
-Cada amigo recibe los correos que empiezan con su nombre: `juan@tudominio.com.ar` o `juan.loquequiera@tudominio.com.ar`,
-y ve solo los suyos. La primera vez que entra, el panel le pide que elija su propia contraseña.
-
-Requisitos (una sola vez):
-1. Firebase → **Authentication** → **Método de acceso** → **Correo electrónico/contraseña** → Habilitar.
-2. Pegar en Firestore → **Reglas** el contenido actual de `firestore.rules`.
+Desde el panel (personita → **Administrar usuarios**) agregás a un amigo con un **nombre de usuario** y **su Gmail**.
+Entra al panel con **Entrar con Google** usando ese Gmail. Recibe los correos que empiezan con su nombre:
+`juan@tudominio.com.ar` o `juan.loquequiera@tudominio.com.ar`, y ve solo los suyos.
 
 Para probar sin dominio: `https://TU-WORKER.workers.dev/test?clave=TU_CLAVE&para=juan.prueba@tudominio.com.ar`
 

@@ -7,35 +7,36 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == "n3HoIWzlk1b5CbbiC1lwFx7ZmLf2";
     }
 
-    // Un amigo con cuenta creada y activa
+    // El Gmail con el que entró (verificado por Google)
+    function miEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Un amigo que agregaste y está activo
     function amigoActivo() {
-      return request.auth != null
-        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.activo == true;
+      return request.auth != null && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/usuarios/$(miEmail())).data.activo == true;
     }
 
     // CORREOS: vos ves todos; cada amigo solo los suyos.
     // Nadie puede crear correos desde el navegador: los crea el Worker.
     match /correos/{id} {
       allow read, delete: if esAdmin()
-        || (resource.data.dueno == request.auth.uid && amigoActivo());
+        || (amigoActivo() && resource.data.dueno == miEmail());
       allow update: if esAdmin()
-        || (resource.data.dueno == request.auth.uid && amigoActivo()
+        || (amigoActivo() && resource.data.dueno == miEmail()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leido']));
       allow create: if false;
     }
 
-    // USUARIOS (amigos): los creás y administrás vos.
-    // Cada amigo puede leer su ficha y marcar que ya cambió la contraseña.
-    match /usuarios/{uid} {
-      allow read: if esAdmin() || (request.auth != null && request.auth.uid == uid);
-      allow create, delete: if esAdmin();
-      allow update: if esAdmin()
-        || (request.auth != null && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['debeCambiar'])
-            && request.resource.data.debeCambiar == false);
+    // USUARIOS (amigos), uno por Gmail: los agregás y administrás vos.
+    // Cada amigo puede leer solo su propia ficha.
+    match /usuarios/{email} {
+      allow read: if esAdmin() || (request.auth != null && miEmail() == email);
+      allow write: if esAdmin();
     }
 
-    // NOMBRES: qué usuario es dueño de cada prefijo (juan → uid). Solo vos.
+    // NOMBRES: qué Gmail es dueño de cada prefijo (juan → juan@gmail.com). Solo vos.
     match /nombres/{nombre} {
       allow read, write: if esAdmin();
     }
